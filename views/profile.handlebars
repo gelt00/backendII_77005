@@ -1,0 +1,211 @@
+<section class="card card-wide">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+  </div>
+
+  <h1>Mi perfil</h1>
+  <p class="subtitle">Información de tu cuenta.</p>
+
+  <div class="welcome-banner">
+    <div class="avatar">{{firstChar user.first_name}}</div>
+    <div class="welcome-text">
+      <div class="name">{{user.first_name}} {{user.last_name}}</div>
+      <div class="email">{{user.email}}</div>
+    </div>
+  </div>
+
+  <div class="data-list">
+    <div class="data-row">
+      <span class="key">Nombre</span>
+      <span class="val">{{user.first_name}} {{user.last_name}}</span>
+    </div>
+    <div class="data-row">
+      <span class="key">Correo</span>
+      <span class="val">{{user.email}}</span>
+    </div>
+    <div class="data-row">
+      <span class="key">Edad</span>
+      <span class="val">{{user.age}} años</span>
+    </div>
+    <div class="data-row">
+      <span class="key">Tipo de cuenta</span>
+      <span class="val">
+        {{#if (eq user.role "admin")}}
+          <span class="badge badge-admin">Administrador</span>
+        {{else if (eq user.role "premium")}}
+          <span class="badge badge-premium">Premium</span>
+        {{else}}
+          <span class="badge">Estándar</span>
+        {{/if}}
+      </span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  {{#if error}}
+    <div class="alert alert-error">{{error}}</div>
+  {{/if}}
+  {{#if success}}
+    <div class="alert alert-success">{{success}}</div>
+  {{/if}}
+
+  <!-- Cambio de contraseña (toggle inline) -->
+  <div class="pw-section">
+    <button type="button" class="pw-toggle" id="pwToggle" aria-expanded="false" aria-controls="pwForm">
+      <span class="pw-toggle-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </span>
+      <span class="pw-toggle-label">Cambiar contraseña</span>
+      <span class="pw-toggle-chevron" id="pwChevron">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </span>
+    </button>
+
+    <div class="pw-form-wrapper" id="pwForm" aria-hidden="true">
+      <form action="/api/sessions/change-password" method="POST" class="form-grid pw-form">
+        <label>
+          <span>Contraseña actual</span>
+          <input type="password" name="currentPassword" placeholder="••••••••" required>
+        </label>
+        <label>
+          <span>Nueva contraseña</span>
+          <input type="password" name="newPassword" placeholder="••••••••" required>
+        </label>
+        <label>
+          <span>Confirmar nueva contraseña</span>
+          <input type="password" name="repeatNewPassword" placeholder="••••••••" required>
+        </label>
+        <div class="pw-actions">
+          <button type="submit">Actualizar contraseña</button>
+          <button type="button" class="btn-cancel" id="pwCancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="action-links">
+    {{#if (eq user.role "admin")}}
+      <a href="/admin">Panel de administración</a>
+    {{/if}}
+    <a href="/api/sessions/logout" class="danger">Cerrar sesión</a>
+  </div>
+</section>
+
+<style>
+  .pw-section {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .pw-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .9rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border: none;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background .2s;
+  }
+  .pw-toggle:hover { background: rgba(108,99,255,.07); }
+
+  .pw-toggle-icon { color: var(--muted); flex-shrink: 0; display: flex; }
+  .pw-toggle-label { flex: 1; }
+  .pw-toggle-chevron {
+    color: var(--muted);
+    display: flex;
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+  }
+  .pw-toggle-chevron.open { transform: rotate(180deg); }
+
+  .pw-form-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .35s cubic-bezier(.22,1,.36,1);
+  }
+  .pw-form-wrapper.open { grid-template-rows: 1fr; }
+  .pw-form-wrapper > form { overflow: hidden; }
+
+  .pw-form {
+    padding: 0 1rem;
+    opacity: 0;
+    transition: opacity .25s ease, padding .3s ease;
+  }
+  .pw-form-wrapper.open .pw-form {
+    opacity: 1;
+    padding: 1.2rem 1rem 1.4rem;
+  }
+  .pw-form-wrapper.open { border-top: 1px solid var(--border); }
+
+  .pw-actions {
+    display: flex;
+    gap: .7rem;
+    align-items: center;
+    margin-top: .4rem;
+  }
+  .pw-actions button[type="submit"] {
+    width: auto;
+    padding: .72rem 1.4rem;
+    margin-top: 0;
+  }
+  .btn-cancel {
+    padding: .72rem 1.1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: .88rem;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-cancel:hover { border-color: rgba(255,255,255,.2); color: var(--text); }
+</style>
+
+<script>
+  (function () {
+    const toggle  = document.getElementById('pwToggle');
+    const form    = document.getElementById('pwForm');
+    const chevron = document.getElementById('pwChevron');
+    const cancel  = document.getElementById('pwCancel');
+
+    function open() {
+      form.classList.add('open');
+      chevron.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+      form.setAttribute('aria-hidden', 'false');
+      setTimeout(() => form.querySelector('input')?.focus(), 220);
+    }
+
+    function close() {
+      form.classList.remove('open');
+      chevron.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      form.setAttribute('aria-hidden', 'true');
+      form.querySelector('form')?.reset();
+    }
+
+    toggle.addEventListener('click', () =>
+      form.classList.contains('open') ? close() : open()
+    );
+    cancel.addEventListener('click', close);
+
+    // Si el servidor devuelve un error de este form, abrirlo automáticamente
+    {{#if error}}open();{{/if}}
+  })();
+</script>

@@ -1,0 +1,25 @@
+<section class="card card-wide">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+  </div>
+
+  <h1>Administración</h1>
+  <p class="subtitle">Gestión y configuración del sistema.</p>
+
+  <div class="welcome-banner">
+    <div class="avatar">{{firstChar user.first_name}}</div>
+    <div class="welcome-text">
+      <div class="name">{{user.first_name}} {{user.last_name}}</div>
+      <div class="email">Sesión activa · <span class="badge badge-admin">Administrador</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="action-links">
+    <a href="/admin/users">Gestionar usuarios</a>
+    <a href="/profile">Mi perfil</a>
+    <a href="/api/sessions/logout" class="danger">Cerrar sesión</a>
+  </div>
+</section>

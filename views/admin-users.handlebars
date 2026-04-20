@@ -1,0 +1,101 @@
+<section class="card card-wide admin-users-card">
+    <div class="brand">
+        <div class="brand-dot"></div>
+        <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+    </div>
+
+    <h1>Administrar usuarios</h1>
+    <p class="subtitle">Consulta de cuentas registradas, sesión y tipo de cuenta.</p>
+
+    <div class="toolbar">
+        <a href="/admin" class="btn-link">Volver al panel admin</a>
+        <a href="/profile" class="btn-link">Mi perfil</a>
+        <a href="/api/sessions/logout" class="btn-link danger">Cerrar sesión</a>
+    </div>
+
+    <div class="divider"></div>
+
+    {{#if users.length}}
+    <div class="users-grid">
+        {{#each users}}
+        <article class="user-card">
+            <div class="user-head">
+                <div class="avatar">{{firstChar first_name}}</div>
+                <div>
+                    <div class="user-name">{{first_name}} {{last_name}}</div>
+                    <div class="user-email">{{email}}</div>
+                </div>
+            </div>
+
+            <div class="user-meta">
+                <div class="meta-row">
+                    <span class="key">Edad</span>
+                    <span class="val">{{age}} años</span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="key">Sesión</span>
+                    <span class="val">
+                        {{#if (eq sessionStatus "Activa")}}
+                        <span class="badge badge-online">Activa</span>
+                        {{else if (eq sessionStatus "Expirada")}}
+                        <span class="badge badge-expired">Expirada</span>
+                        {{else}}
+                        <span class="badge">Sin sesión</span>
+                        {{/if}}
+                    </span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="key">Último login</span>
+                    <span class="val">{{formatDate last_login_at}}</span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="key">Última actividad</span>
+                    <span class="val">{{formatDate last_activity_at}}</span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="key">Vigencia sesión</span>
+                    <span class="val">{{formatDate session_expires_at}}</span>
+                </div>
+
+                <div class="meta-row">
+                    <span class="key">Rol actual</span>
+                    <span class="val">
+                        {{#if (eq role "admin")}}
+                        <span class="badge badge-admin">Administrador</span>
+                        {{else if (eq role "premium")}}
+                        <span class="badge badge-premium">Premium</span>
+                        {{else}}
+                        <span class="badge">Usuario</span>
+                        {{/if}}
+                    </span>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <form action="/api/users/{{_id}}/role" method="post" class="role-form">
+                <input type="hidden" name="userId" value="{{_id}}">
+                <label>
+                    <span>Cambiar tipo de cuenta</span>
+                    <select name="role" class="role-select">
+                        <option value="user" {{#if (eq role "user" )}}selected{{/if}}>Usuario</option>
+                        <option value="premium" {{#if (eq role "premium" )}}selected{{/if}}>Premium</option>
+                        <option value="admin" {{#if (eq role "admin" )}}selected{{/if}}>Administrador</option>
+                    </select>
+                </label>
+
+                <button type="submit">Guardar rol</button>
+            </form>
+        </article>
+        {{/each}}
+    </div>
+    {{else}}
+    <div class="empty-state">
+        No hay usuarios registrados.
+    </div>
+    {{/if}}
+</section>

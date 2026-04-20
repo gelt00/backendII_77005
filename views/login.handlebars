@@ -1,0 +1,33 @@
+<section class="card">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+  </div>
+
+  <h1>Bienvenido</h1>
+  <p class="subtitle">Ingresa tus credenciales para continuar.</p>
+
+  {{#if error}}
+    <div class="alert alert-error">Credenciales incorrectas. Inténtalo de nuevo.</div>
+  {{/if}}
+
+  {{#if success}}
+    <div class="alert alert-success">Cuenta creada exitosamente. Ya puedes iniciar sesión.</div>
+  {{/if}}
+
+  <form action="/api/sessions/login" method="post" class="form-grid">
+    <label>
+      <span>Correo electrónico</span>
+      <input type="email" name="email" placeholder="correo@dominio.com" required>
+    </label>
+
+    <label>
+      <span>Contraseña</span>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </label>
+
+    <button type="submit">Iniciar sesión</button>
+  </form>
+
+  <p class="link-row">¿No tienes cuenta? <a href="/register">Regístrate</a></p>
+</section>

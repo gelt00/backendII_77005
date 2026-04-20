@@ -1,0 +1,44 @@
+<section class="card">
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+  </div>
+
+  <h1>Crear cuenta</h1>
+  <p class="subtitle">Completa el formulario para registrarte.</p>
+
+  {{#if error}}
+    <div class="alert alert-error">No fue posible completar el registro. Verifica los datos e inténtalo de nuevo.</div>
+  {{/if}}
+
+  <form action="/api/sessions/register" method="post" class="form-grid">
+    <label>
+      <span>Nombre</span>
+      <input type="text" name="first_name" placeholder="Tu nombre" required>
+    </label>
+
+    <label>
+      <span>Apellido</span>
+      <input type="text" name="last_name" placeholder="Tu apellido" required>
+    </label>
+
+    <label>
+      <span>Correo electrónico</span>
+      <input type="email" name="email" placeholder="correo@dominio.com" required>
+    </label>
+
+    <label>
+      <span>Edad</span>
+      <input type="number" name="age" placeholder="18" min="1" required>
+    </label>
+
+    <label>
+      <span>Contraseña</span>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </label>
+
+    <button type="submit">Crear cuenta</button>
+  </form>
+
+  <p class="link-row">¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
+</section>
