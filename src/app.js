@@ -2,13 +2,16 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
+import session from 'express-session';
+import MongoStore from 'connect-mongo';
 import { engine } from 'express-handlebars';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
 import initializePassport from './config/passport.config.js';
-import sessionsRouter from './routes/sessions.router.js';
+import authRouter from './routes/auth.router.js';
+import apiRouter from './routes/api.router.js';
 import usersRouter from './routes/users.router.js';
 import viewsRouter from './routes/views.router.js';
 
@@ -24,6 +27,23 @@ const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/backend2_e
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(
+  session({
+    store: MongoStore.create({
+      mongoUrl: MONGO_URL,
+      ttl: 60 * 60
+    }),
+    secret: process.env.SESSION_SECRET || 'coderSessionSecret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'Lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 1000
+    }
+  })
+);
 
 app.use(express.static(path.join(__dirname, '../public')));
 
@@ -55,10 +75,12 @@ app.set('views', path.join(__dirname, '../views'));
 
 initializePassport();
 app.use(passport.initialize());
+app.use(passport.session());
 
 app.use('/', viewsRouter);
-app.use('/api/sessions', sessionsRouter);
-app.use('/api/users', usersRouter);
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1', apiRouter);
+app.use('/api/v1/users', usersRouter);
 
 mongoose
   .connect(MONGO_URL)

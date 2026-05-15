@@ -11,7 +11,7 @@
     <div class="alert alert-error">No fue posible completar el registro. Verifica los datos e inténtalo de nuevo.</div>
   {{/if}}
 
-  <form action="/api/sessions/register" method="post" class="form-grid">
+  <form action="/api/v1/auth/register" method="post" class="form-grid">
     <label>
       <span>Nombre</span>
       <input type="text" name="first_name" placeholder="Tu nombre" required>

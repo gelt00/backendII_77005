@@ -1,11 +1,11 @@
 <section class="card card-wide">
   <div class="brand">
     <div class="brand-dot"></div>
-    <span class="brand-name">Pre-Entrega 1 - Backend II Comisión 77005</span>
+    <span class="brand-name">Pre-Entrega 1 - Backend II ComisiÃƒÂ³n 77005</span>
   </div>
 
   <h1>Mi perfil</h1>
-  <p class="subtitle">Información de tu cuenta.</p>
+  <p class="subtitle">InformaciÃƒÂ³n de tu cuenta.</p>
 
   <div class="welcome-banner">
     <div class="avatar">{{firstChar user.first_name}}</div>
@@ -26,7 +26,7 @@
     </div>
     <div class="data-row">
       <span class="key">Edad</span>
-      <span class="val">{{user.age}} años</span>
+      <span class="val">{{user.age}} aÃƒÂ±os</span>
     </div>
     <div class="data-row">
       <span class="key">Tipo de cuenta</span>
@@ -36,7 +36,7 @@
         {{else if (eq user.role "premium")}}
           <span class="badge badge-premium">Premium</span>
         {{else}}
-          <span class="badge">Estándar</span>
+          <span class="badge">EstÃƒÂ¡ndar</span>
         {{/if}}
       </span>
     </div>
@@ -51,7 +51,7 @@
     <div class="alert alert-success">{{success}}</div>
   {{/if}}
 
-  <!-- Cambio de contraseña (toggle inline) -->
+  <!-- Cambio de contraseÃƒÂ±a (toggle inline) -->
   <div class="pw-section">
     <button type="button" class="pw-toggle" id="pwToggle" aria-expanded="false" aria-controls="pwForm">
       <span class="pw-toggle-icon">
@@ -59,7 +59,7 @@
           <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
         </svg>
       </span>
-      <span class="pw-toggle-label">Cambiar contraseña</span>
+      <span class="pw-toggle-label">Cambiar contraseÃƒÂ±a</span>
       <span class="pw-toggle-chevron" id="pwChevron">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="6 9 12 15 18 9"/>
@@ -68,21 +68,21 @@
     </button>
 
     <div class="pw-form-wrapper" id="pwForm" aria-hidden="true">
-      <form action="/api/sessions/change-password" method="POST" class="form-grid pw-form">
+      <form action="/api/v1/auth/change-password" method="POST" class="form-grid pw-form">
         <label>
-          <span>Contraseña actual</span>
-          <input type="password" name="currentPassword" placeholder="••••••••" required>
+          <span>ContraseÃƒÂ±a actual</span>
+          <input type="password" name="currentPassword" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" required>
         </label>
         <label>
-          <span>Nueva contraseña</span>
-          <input type="password" name="newPassword" placeholder="••••••••" required>
+          <span>Nueva contraseÃƒÂ±a</span>
+          <input type="password" name="newPassword" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" required>
         </label>
         <label>
-          <span>Confirmar nueva contraseña</span>
-          <input type="password" name="repeatNewPassword" placeholder="••••••••" required>
+          <span>Confirmar nueva contraseÃƒÂ±a</span>
+          <input type="password" name="repeatNewPassword" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" required>
         </label>
         <div class="pw-actions">
-          <button type="submit">Actualizar contraseña</button>
+          <button type="submit">Actualizar contraseÃƒÂ±a</button>
           <button type="button" class="btn-cancel" id="pwCancel">Cancelar</button>
         </div>
       </form>
@@ -93,9 +93,9 @@
 
   <div class="action-links">
     {{#if (eq user.role "admin")}}
-      <a href="/admin">Panel de administración</a>
+      <a href="/admin">Panel de administraciÃƒÂ³n</a>
     {{/if}}
-    <a href="/api/sessions/logout" class="danger">Cerrar sesión</a>
+    <a href="/api/v1/auth/logout" class="danger">Cerrar sesión</a>
   </div>
 </section>
 
@@ -205,7 +205,7 @@
     );
     cancel.addEventListener('click', close);
 
-    // Si el servidor devuelve un error de este form, abrirlo automáticamente
+    // Si el servidor devuelve un error de este form, abrirlo automÃƒÂ¡ticamente
     {{#if error}}open();{{/if}}
   })();
 </script>

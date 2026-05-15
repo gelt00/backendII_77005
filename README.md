@@ -1,46 +1,59 @@
-# Backend II - Entrega Clase 07
+# Backend II - Proyecto Final
 
-Proyecto base para la consigna de **Ruteo avanzado y manejo de políticas de autorización**.
+Sistema de autenticacion hibrido con Node.js, Express, MongoDB, Passport, JWT, sesiones persistidas y autorizacion por roles.
 
-## Qué incluye
+## Que incluye
 
 - Node.js + Express.
 - MongoDB + Mongoose.
 - Handlebars para login, registro, perfil y panel admin.
-- Passport Local para `register` y `login`.
-- Passport JWT para sesión actual (`current`).
-- JWT en cookie `httpOnly`.
-- Políticas por rol: `PUBLIC`, `AUTHENTICATED`, `USER`, `PREMIUM`, `ADMIN`.
-- CRUD de usuarios + gestión de roles desde API y vista admin.
+- Passport Local para registro y login.
+- Passport JWT para proteger APIs con cookie `authToken` o Bearer token.
+- Passport GitHub para login OAuth.
+- `express-session` + `connect-mongo` para persistir sesiones OAuth.
+- JWT con payload `{ userId, role }` y expiracion de 1h.
+- Cookie `authToken` con `httpOnly`, `sameSite: 'Lax'` y `secure` solo en produccion.
+- Politicas por rol: `PUBLIC`, `AUTHENTICATED`, `USER`, `PREMIUM`, `ADMIN`.
+- API homologada bajo `/api/v1`.
 
-## Estructura del proyecto (rutas clave)
+## Estructura del proyecto
 
 ```txt
 src/
-├── app.js
-├── config/
-│   └── passport.config.js
-├── middlewares/
-│   ├── activity.middleware.js
-│   └── policies.middleware.js
-├── models/
-│   ├── User.js
-│   └── Cart.js
-├── routes/
-│   ├── views.router.js
-│   ├── sessions.router.js
-│   └── users.router.js
-└── utils/
-    ├── hash.js
-    └── jwt.js
+|-- app.js
+|-- config/
+|   `-- passport.config.js
+|-- controllers/
+|   |-- auth.controller.js
+|   |-- protected.controller.js
+|   `-- session.controller.js
+|-- middlewares/
+|   |-- activity.middleware.js
+|   `-- policies.middleware.js
+|-- models/
+|   |-- Cart.js
+|   `-- User.js
+|-- routes/
+|   |-- api.router.js
+|   |-- auth.router.js
+|   |-- users.router.js
+|   `-- views.router.js
+|-- strategies/
+|   |-- github.strategy.js
+|   |-- jwt.strategy.js
+|   `-- local.strategy.js
+`-- utils/
+    |-- hash.js
+    `-- jwt.js
 ```
 
 ## Requisitos previos
 
 - Node.js 18+
 - MongoDB local o remoto
+- Credenciales OAuth de GitHub si se desea probar login con GitHub
 
-## Instalación
+## Instalacion
 
 1. Copiar variables de entorno:
 
@@ -54,7 +67,9 @@ cp .env.example .env
 npm install
 ```
 
-3. Levantar el proyecto:
+3. Levantar MongoDB o configurar `MONGO_URL`.
+
+4. Ejecutar el proyecto:
 
 ```bash
 npm run dev
@@ -62,59 +77,67 @@ npm run dev
 
 ## Rutas principales
 
-### Vistas (`src/routes/views.router.js`)
+### Vistas web
 
-- `GET /` → redirige a `/login`.
-- `GET /login` → formulario de login.
-- `GET /register` → formulario de registro.
-- `GET /profile` → perfil de usuario autenticado.
-- `GET /admin` → panel admin (solo rol `admin`).
-- `GET /admin/users` → administrador de usuarios con estado de sesión (solo rol `admin`).
+- `GET /` redirige a `/login`.
+- `GET /login` formulario de login.
+- `GET /register` formulario de registro.
+- `GET /profile` perfil de usuario autenticado.
+- `GET /admin` panel admin, solo rol `admin`.
+- `GET /admin/users` gestion de usuarios, solo rol `admin`.
 
-### Sesiones (`src/routes/sessions.router.js`)
+### Autenticacion `/api/v1/auth`
 
-- `POST /api/sessions/register` → registra usuario y redirige a login.
-- `POST /api/sessions/login` → autentica, setea cookie JWT, actualiza actividad y redirige a profile.
-- `GET /api/sessions/current` → devuelve payload del usuario autenticado.
-- `GET /api/sessions/logout` → limpia cookie JWT y redirige a login.
-- `POST /api/sessions/change-password` → cambia contraseña del usuario autenticado.
+- `POST /api/v1/auth/register` registra usuario local.
+- `POST /api/v1/auth/login` autentica con Passport Local, emite JWT y setea cookie `authToken`.
+- `GET /api/v1/auth/github` inicia login OAuth con GitHub.
+- `GET /api/v1/auth/github/callback` recibe callback OAuth, crea usuario si no existe y emite JWT.
+- `POST /api/v1/auth/change-password` cambia contrasena del usuario autenticado desde la vista de perfil.
+- `POST /api/v1/auth/logout` destruye sesion y limpia cookies.
+- `GET /api/v1/auth/logout` variante de logout para enlaces de vistas web.
 
-### Usuarios (`src/routes/users.router.js`)
+### Sesion y rutas protegidas `/api/v1`
 
-- `GET /api/users` → lista usuarios (solo `admin`).
-- `GET /api/users/:uid` → detalle de usuario (`admin` o dueño del recurso).
-- `POST /api/users` → crea usuario con carrito asociado (solo `admin`).
-- `PUT /api/users/:uid` → actualiza usuario completo (solo `admin`).
-- `PATCH /api/users/:uid/role` → actualiza rol en formato API JSON (solo `admin`).
-- `POST /api/users/:uid/role` → actualiza rol y redirige a `/admin/users` (solo `admin`, pensado para formulario de vista).
-- `DELETE /api/users/:uid` → elimina usuario (solo `admin`).
+- `GET /api/v1/session` devuelve informacion de sesion express-session.
+- `GET /api/v1/profile` devuelve perfil protegido por JWT.
+- `GET /api/v1/admin` devuelve recurso protegido por rol `admin`.
+
+### Usuarios `/api/v1/users`
+
+- `GET /api/v1/users` lista usuarios, solo `admin`.
+- `GET /api/v1/users/:uid` detalle de usuario, solo `admin` o dueno del recurso.
+- `POST /api/v1/users` crea usuario con carrito asociado, solo `admin`.
+- `PUT /api/v1/users/:uid` actualiza usuario completo, solo `admin`.
+- `PATCH /api/v1/users/:uid/role` actualiza rol en formato API JSON, solo `admin`.
+- `POST /api/v1/users/:uid/role` actualiza rol y redirige a `/admin/users`, usado por formulario de vista.
+- `DELETE /api/v1/users/:uid` elimina usuario, solo `admin`.
 
 ## Flujo sugerido de prueba
 
 1. Ir a `/register` y crear usuario.
-2. Ir a `/login` e iniciar sesión.
+2. Ir a `/login` e iniciar sesion.
 3. Verificar `/profile`.
-4. Probar `GET /api/sessions/current`.
-5. Probar cambio de contraseña con `POST /api/sessions/change-password`.
-6. Cerrar sesión en `/api/sessions/logout`.
+4. Probar `GET /api/v1/profile`.
+5. Probar `GET /api/v1/session`.
+6. Probar cambio de contrasena con `POST /api/v1/auth/change-password`.
+7. Cerrar sesion en `/api/v1/auth/logout`.
 
-### Proceso 2: flujo de administración
+### Flujo de administracion
 
-1. Crear/usar un usuario admin.
+1. Crear o usar un usuario admin.
 2. Ingresar a `/admin`.
 3. Abrir `/admin/users` para gestionar usuarios.
-4. Cambiar rol desde interfaz (usa `POST /api/users/:uid/role`).
-5. Validar rol también por API con `PATCH /api/users/:uid/role`.
+4. Cambiar rol desde interfaz, que usa `POST /api/v1/users/:uid/role`.
+5. Validar rol tambien por API con `PATCH /api/v1/users/:uid/role`.
 
-### Proceso 3: validación de políticas
+### Validacion de politicas
 
-- Entrar a `/profile` sin login → debe rechazar.
-- Entrar a `/admin` con usuario no admin → debe rechazar.
-- Consumir `GET /api/users/:uid` con un usuario distinto al autenticado (no admin) → debe devolver `403`.
+- Entrar a `/profile` sin login debe rechazar.
+- Consumir `GET /api/v1/profile` sin JWT debe devolver `401`.
+- Consumir `GET /api/v1/admin` con usuario no admin debe devolver `403`.
+- Consumir `GET /api/v1/users/:uid` con un usuario distinto al autenticado, sin ser admin, debe devolver `403`.
 
-## Cómo promover un usuario a admin (MongoDB)
-
-Para pruebas rápidas, puedes promover un usuario manualmente:
+## Como promover un usuario a admin en MongoDB
 
 ```js
 db.users.updateOne(
